@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Продажи — Вход</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#0d1117;--bg1:#161b22;--bg2:#1c2230;--bg3:#21273a;
+  --border:#2a3245;--blue:#4d8ef0;
+  --text:#c9d1d9;--muted:#6e7a8a;--white:#e6edf3;
+  --green:#3fb950;--red:#f85149;
+}
+body{
+  min-height:100vh;background:var(--bg0);
+  font-family:'Inter',sans-serif;color:var(--text);
+  display:flex;align-items:center;justify-content:center;
+}
+.wrap{width:100%;max-width:380px;padding:0 16px}
+
+/* logo */
+.logo{text-align:center;margin-bottom:24px}
+.logo-icon{
+  width:42px;height:42px;background:rgba(77,142,240,.1);
+  border:1px solid rgba(77,142,240,.25);border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;
+}
+.logo-icon svg{width:20px;height:20px;stroke:var(--blue)}
+.logo h1{font-size:1.15rem;font-weight:600;color:var(--white)}
+.logo h1 span{color:var(--blue)}
+.logo p{color:var(--muted);font-size:.78rem;margin-top:3px}
+
+/* card */
+.card{
+  background:var(--bg1);border:1px solid var(--border);
+  border-radius:8px;padding:24px;
+}
+
+/* tabs */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px}
+.tab{
+  flex:1;padding:9px 8px;text-align:center;
+  font-size:.82rem;font-weight:500;color:var(--muted);
+  cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:color .15s,border-color .15s;user-select:none;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* panels */
+.form-panel{display:none}
+.form-panel.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* form elements */
+.form-group{margin-bottom:13px}
+label{display:block;font-size:.74rem;font-weight:500;color:var(--muted);margin-bottom:5px}
+input{
+  width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:6px;
+  padding:9px 11px;color:var(--white);font-family:'Inter',sans-serif;font-size:.86rem;
+  outline:none;transition:border-color .15s,box-shadow .15s;
+}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(77,142,240,.1)}
+input::placeholder{color:#3d4a5c}
+
+/* button */
+.btn{
+  width:100%;padding:10px;background:var(--blue);color:#fff;
+  font-family:'Inter',sans-serif;font-weight:500;font-size:.86rem;
+  border:none;border-radius:6px;cursor:pointer;margin-top:4px;
+  transition:background .15s,opacity .15s;
+}
+.btn:hover{background:#3b7de8}
+.btn:disabled{opacity:.5;cursor:not-allowed;background:var(--blue)}
+
+/* messages */
+.message{
+  margin-top:11px;padding:9px 12px;border-radius:5px;
+  font-size:.78rem;line-height:1.4;display:none;align-items:center;gap:7px;
+}
+.message.show{display:flex}
+.message.error  {background:rgba(248,81,73,.08); border:1px solid rgba(248,81,73,.25);color:var(--red)}
+.message.success{background:rgba(63,185,80,.08); border:1px solid rgba(63,185,80,.25); color:var(--green)}
+.message svg{width:14px;height:14px;flex-shrink:0}
+
+/* divider */
+.divider{border:none;border-top:1px solid var(--border);margin:18px 0}
+
+/* switch-hint */
+.hint{text-align:center;font-size:.77rem;color:var(--muted)}
+.hint a{color:var(--blue);cursor:pointer;text-decoration:none}
+.hint a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+    <h1>Сайт по аналитике <span> продажи вещей</span></h1>
+    <p>Аналитика продаж · Kibana Dashboard</p>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" id="tab-login" onclick="switchTab('login')">Вход</div>
+      <div class="tab"        id="tab-reg"   onclick="switchTab('register')">Регистрация</div>
+    </div>
+
+    <!-- ── Вход ── -->
+    <div class="form-panel active" id="panel-login">
+      <div class="form-group">
+        <label>Логин</label>
+        <input type="text" id="l-user" placeholder="введите логин" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn" id="btn-login" onclick="doLogin()">Войти</button>
+      <div class="message" id="msg-login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="msg-login-txt"></span>
+      </div>
+      <hr class="divider">
+      <p class="hint">Нет аккаунта? <a onclick="switchTab('register')">Зарегистрироваться</a></p>
+    </div>
+
+    <!-- ── Регистрация ── -->
+    <div class="form-panel" id="panel-register">
+      <div class="form-group">
+        <label>Логин</label>
+        <input type="text" id="r-user" placeholder="придумайте логин" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" id="r-pass" placeholder="минимум 6 символов" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label>Повторите пароль</label>
+        <input type="password" id="r-pass2" placeholder="повторите пароль" autocomplete="new-password">
+      </div>
+      <button class="btn" id="btn-reg" onclick="doRegister()">Создать аккаунт</button>
+      <div class="message" id="msg-reg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="msg-reg-txt"></span>
+      </div>
+      <hr class="divider">
+      <p class="hint">Уже есть аккаунт? <a onclick="switchTab('login')">Войти</a></p>
+    </div>
+  </div>
+
+</div>
+<script>
+// ── tab switch ─────────────────────────────────────────────────────
+function switchTab(tab) {
+  const toLogin = tab === 'login';
+  document.getElementById('tab-login').classList.toggle('active',  toLogin);
+  document.getElementById('tab-reg').classList.toggle('active',   !toLogin);
+  document.getElementById('panel-login').classList.toggle('active',  toLogin);
+  document.getElementById('panel-register').classList.toggle('active', !toLogin);
+  clearMsg('login');
+  clearMsg('reg');
+  // focus first input
+  setTimeout(() => {
+    const el = document.getElementById(toLogin ? 'l-user' : 'r-user');
+    if (el) el.focus();
+  }, 50);
+}
+
+// ── messages ────────────────────────────────────────────────────────
+function showMsg(id, type, text) {
+  const wrap = document.getElementById('msg-' + id);
+  const txt  = document.getElementById('msg-' + id + '-txt');
+  // swap icon depending on type
+  const icon = wrap.querySelector('svg');
+  if (type === 'success') {
+    icon.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
+  } else {
+    icon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>';
+  }
+  wrap.className = 'message show ' + type;
+  txt.textContent = text;
+}
+function clearMsg(id) {
+  const el = document.getElementById('msg-' + id);
+  if (el) el.className = 'message';
+}
+
+// ── login ───────────────────────────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById('l-user').value.trim();
+  const password = document.getElementById('l-pass').value;
+  if (!username || !password) return showMsg('login', 'error', 'Заполните все поля');
+
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true; btn.textContent = 'Подождите...';
+  clearMsg('login');
+
+  try {
+    const res  = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showMsg('login', 'success', 'Добро пожаловать, ' + data.username + '!');
+      setTimeout(() => location.href = '/dashboard', 700);
+    } else {
+      showMsg('login', 'error', data.error || 'Ошибка авторизации');
+    }
+  } catch (e) {
+    showMsg('login', 'error', 'Нет соединения с сервером');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Войти';
+  }
+}
+
+// ── register ────────────────────────────────────────────────────────
+async function doRegister() {
+  const username  = document.getElementById('r-user').value.trim();
+  const password  = document.getElementById('r-pass').value;
+  const password2 = document.getElementById('r-pass2').value;
+
+  if (!username || !password) return showMsg('reg', 'error', 'Заполните все поля');
+  if (password.length < 6)    return showMsg('reg', 'error', 'Пароль минимум 6 символов');
+  if (password !== password2) return showMsg('reg', 'error', 'Пароли не совпадают');
+
+  const btn = document.getElementById('btn-reg');
+  btn.disabled = true; btn.textContent = 'Создаём аккаунт...';
+  clearMsg('reg');
+
+  try {
+    const res  = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showMsg('reg', 'success', 'Аккаунт создан! Переходим ко входу...');
+      // prefill login field and switch tab after short pause
+      setTimeout(() => {
+        document.getElementById('l-user').value = username;
+        switchTab('login');
+        // brief highlight on password field so user knows what to type
+        setTimeout(() => document.getElementById('l-pass').focus(), 80);
+      }, 1200);
+    } else {
+      showMsg('reg', 'error', data.error || 'Ошибка регистрации');
+    }
+  } catch (e) {
+    showMsg('reg', 'error', 'Нет соединения с сервером');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Создать аккаунт';
+  }
+}
+
+// ── Enter key ────────────────────────────────────────────────────────
+document.addEventListener('keypress', e => {
+  if (e.key !== 'Enter') return;
+  if (document.getElementById('panel-login').classList.contains('active')) doLogin();
+  else doRegister();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Продажи — Дашборд</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#0d1117;--bg1:#161b22;--bg2:#1c2230;--bg3:#21273a;
+  --border:#2a3245;--blue:#4d8ef0;
+  --text:#c9d1d9;--muted:#6e7a8a;--white:#e6edf3;
+  --green:#3fb950;--red:#f85149;--amber:#d29922;
+  --sidebar:200px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg0);color:var(--text);height:100vh;display:flex;overflow:hidden}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{
+  width:var(--sidebar);background:var(--bg1);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;height:100vh;
+}
+.s-logo{
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  font-size:.95rem;font-weight:600;color:var(--white);
+  display:flex;align-items:center;gap:8px;
+}
+.s-dot{width:7px;height:7px;background:var(--blue);border-radius:50%}
+.s-logo span{color:var(--blue)}
+
+.nav{padding:8px;flex:1;overflow-y:auto}
+.nav-sec{font-size:.63rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:10px 8px 4px}
+.nav-item{
+  display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:5px;
+  font-size:.81rem;color:var(--muted);cursor:pointer;transition:all .15s;
+  text-decoration:none;
+}
+.nav-item:hover{color:var(--text);background:var(--bg2)}
+.nav-item.active{color:var(--blue);background:rgba(77,142,240,.1);font-weight:500}
+.nav-item svg{width:14px;height:14px;flex-shrink:0}
+
+/* dashboard list */
+.dash-list{padding:0 8px}
+.dash-entry{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 8px;border-radius:5px;cursor:pointer;
+  font-size:.79rem;color:var(--muted);transition:all .15s;gap:6px;
+}
+.dash-entry:hover{color:var(--text);background:var(--bg2)}
+.dash-entry.active{color:var(--blue);background:rgba(77,142,240,.08)}
+.dash-entry-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-del{
+  opacity:0;width:16px;height:16px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:3px;color:var(--muted);transition:all .15s;
+}
+.dash-del:hover{color:var(--red)}
+.dash-entry:hover .dash-del{opacity:1}
+
+.s-foot{padding:12px;border-top:1px solid var(--border)}
+.s-user{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.avatar{
+  width:26px;height:26px;border-radius:50%;background:rgba(77,142,240,.15);
+  color:var(--blue);display:flex;align-items:center;justify-content:center;
+  font-weight:600;font-size:.72rem;flex-shrink:0;
+}
+.s-user span{font-size:.81rem;color:var(--white);font-weight:500}
+.logout-btn{
+  width:100%;padding:6px;background:none;border:1px solid var(--border);
+  border-radius:5px;color:var(--muted);font-family:'Inter',sans-serif;font-size:.77rem;cursor:pointer;transition:all .15s;
+}
+.logout-btn:hover{color:var(--red);border-color:rgba(248,81,73,.35)}
+
+/* ═══ MAIN ═══ */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh}
+
+/* topbar */
+.topbar{
+  background:var(--bg1);border-bottom:1px solid var(--border);
+  padding:8px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.topbar-title{font-size:.88rem;font-weight:600;color:var(--white);margin-right:auto}
+
+/* input row */
+.input-row{display:flex;align-items:center;gap:8px;flex:1}
+.inp{
+  background:var(--bg2);border:1px solid var(--border);border-radius:5px;
+  color:var(--text);font-family:'Inter',sans-serif;font-size:.8rem;
+  padding:6px 10px;outline:none;transition:border-color .15s;
+}
+.inp:focus{border-color:var(--blue)}
+.inp::placeholder{color:var(--muted)}
+.inp-url{width:220px}
+.inp-id {flex:1;min-width:180px}
+
+.tb-btn{
+  display:flex;align-items:center;gap:5px;padding:6px 12px;
+  background:var(--blue);border:none;border-radius:5px;
+  color:#fff;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:500;
+  cursor:pointer;transition:background .15s;white-space:nowrap;flex-shrink:0;
+}
+.tb-btn:hover{background:#3b7de8}
+.tb-btn.sec{background:var(--bg2);border:1px solid var(--border);color:var(--text)}
+.tb-btn.sec:hover{border-color:var(--blue);color:var(--blue)}
+.tb-btn svg{width:13px;height:13px}
+
+/* status badge */
+.status{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--muted);white-space:nowrap}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.status-dot.ok{background:var(--green)}
+.status-dot.err{background:var(--red)}
+
+/* iframe area */
+.iframe-wrap{flex:1;position:relative;background:var(--bg0)}
+iframe{width:100%;height:100%;border:none;display:block}
+
+/* empty state */
+.empty{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;color:var(--muted);
+}
+.empty-icon{
+  width:56px;height:56px;border:1px solid var(--border);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:4px;
+}
+.empty-icon svg{width:26px;height:26px}
+.empty h3{font-size:.95rem;font-weight:600;color:var(--text)}
+.empty p{font-size:.8rem;text-align:center;max-width:280px;line-height:1.5}
+.empty code{
+  background:var(--bg2);border:1px solid var(--border);border-radius:4px;
+  padding:2px 6px;font-size:.75rem;color:var(--amber);
+}
+
+/* loading overlay */
+.loader{
+  position:absolute;inset:0;background:var(--bg0);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:10;
+}
+.loader.show{display:flex}
+.spin{width:22px;height:22px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader span{font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="s-logo"><div class="s-dot"></div>Продажи<span>Вещей</span></div>
+  <nav class="nav">
+    <div class="nav-sec">Kibana</div>
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Дашборды
+    </div>
+
+    <div class="nav-sec" style="margin-top:4px">Сохранённые</div>
+    <div class="dash-list" id="dash-list">
+      <!-- filled by JS -->
+    </div>
+  </nav>
+  <div class="s-foot">
+    <div class="s-user">
+      <div class="avatar" id="av">U</div>
+      <span id="uname">{{ username }}</span>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Выйти</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <span class="topbar-title">Kibana Embed</span>
+    <div class="input-row">
+      <input class="inp inp-url" id="inp-url" placeholder="http://localhost:5601" value="http://localhost:5601">
+      <input class="inp inp-id"  id="inp-id"  placeholder="Dashboard ID (напр. a1b2c3d4-...)">
+    </div>
+    <button class="tb-btn" onclick="loadDashboard()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Загрузить
+    </button>
+    <button class="tb-btn sec" onclick="saveDashboard()" title="Сохранить в список">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+      Сохранить
+    </button>
+    <div class="status"><div class="status-dot" id="s-dot"></div><span id="s-txt">—</span></div>
+  </div>
+
+  <!-- iframe -->
+  <div class="iframe-wrap">
+    <div class="loader" id="loader"><div class="spin"></div><span>Загрузка Kibana...</span></div>
+
+    <div class="empty" id="empty">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </div>
+      <h3>Вставьте Dashboard ID</h3>
+      <p>Введите адрес Kibana и ID дашборда сверху, затем нажмите <strong>Загрузить</strong></p>
+      <p style="margin-top:8px">ID находится в адресной строке Kibana:<br>
+        <code>/app/dashboards#/view/<strong>XX-XX-ID</strong></code>
+      </p>
+    </div>
+
+    <iframe id="kib-frame" style="display:none"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
+      allowfullscreen>
+    </iframe>
+  </div>
+</div>
+
+<script>
+// ── init ────────────────────────────────────────────────────────
+const username = '{{ username }}';
+document.getElementById('uname').textContent = username;
+document.getElementById('av').textContent = username.charAt(0).toUpperCase();
+
+const STORAGE_KEY = 'kib_dashboards';
+
+// ── build Kibana embed URL ───────────────────────────────────────
+// Supports Kibana 7.x and 8.x
+function buildUrl(base, id){
+  const b = base.replace(/\/$/, '');
+  // time range: full Q1 2025 to match the data
+  const time = "time:(from:'2025-01-01T00:00:00.000Z',to:'2025-03-31T23:59:59.999Z')";
+  const globals = `_g=(filters:!(),refreshInterval:(pause:!t,value:0),${time})`;
+  // Try Kibana 8.x format first; 7.x uses same path now
+  return `${b}/app/dashboards#/view/${id}?embed=true&show-top-menu=false&show-query-input=false&show-time-filter=true&${globals}`;
+}
+
+// ── load dashboard into iframe ───────────────────────────────────
+function loadDashboard(savedUrl, savedId){
+  const base = savedUrl || document.getElementById('inp-url').value.trim();
+  const id   = savedId  || document.getElementById('inp-id').value.trim();
+
+  if(!base || !id){
+    setStatus('err', 'Введите URL и ID');
+    return;
+  }
+
+  // update inputs if loading from saved list
+  if(savedUrl) document.getElementById('inp-url').value = base;
+  if(savedId)  document.getElementById('inp-id').value  = id;
+
+  const url = buildUrl(base, id);
+
+  document.getElementById('empty').style.display  = 'none';
+  document.getElementById('loader').classList.add('show');
+  const frame = document.getElementById('kib-frame');
+  frame.style.display = 'none';
+
+  frame.onload = () => {
+    document.getElementById('loader').classList.remove('show');
+    frame.style.display = 'block';
+    setStatus('ok', 'Kibana загружена');
+  };
+  frame.onerror = () => {
+    document.getElementById('loader').classList.remove('show');
+    setStatus('err', 'Ошибка загрузки');
+  };
+
+  // timeout fallback — if onload doesn't fire (cross-origin) just show the frame
+  setTimeout(()=>{
+    document.getElementById('loader').classList.remove('show');
+    frame.style.display = 'block';
+    setStatus('ok', 'Открыта');
+  }, 3000);
+
+  frame.src = url;
+  highlightActive(id);
+}
+
+// ── status badge ─────────────────────────────────────────────────
+function setStatus(type, text){
+  document.getElementById('s-dot').className = 'status-dot' + (type==='ok' ? ' ok' : type==='err' ? ' err' : '');
+  document.getElementById('s-txt').textContent = text;
+}
+
+// ── save / load from localStorage ───────────────────────────────
+function getSaved(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }catch(e){ return []; } }
+
+function saveDashboard(){
+  const base = document.getElementById('inp-url').value.trim();
+  const id   = document.getElementById('inp-id').value.trim();
+  if(!base || !id){ setStatus('err','Нечего сохранять'); return; }
+
+  const name = prompt('Название дашборда:', 'Дашборд продаж');
+  if(!name) return;
+
+  const list = getSaved().filter(d => d.id !== id); // deduplicate
+  list.unshift({ name, base, id, ts: Date.now() });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
+  renderSidebar();
+  setStatus('ok', 'Сохранён');
+}
+
+function deleteDashboard(id, e){
+  e.stopPropagation();
+  const list = getSaved().filter(d => d.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  renderSidebar();
+}
+
+function renderSidebar(){
+  const list = getSaved();
+  const container = document.getElementById('dash-list');
+  if(!list.length){
+    container.innerHTML = '<div style="padding:6px 8px;font-size:.75rem;color:var(--muted)">Нет сохранённых</div>';
+    return;
+  }
+  container.innerHTML = list.map(d => `
+    <div class="dash-entry" id="entry-${d.id}" onclick="loadDashboard('${d.base}','${d.id}')">
+      <svg style="width:12px;height:12px;flex-shrink:0;color:var(--muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="dash-entry-name" title="${d.name}">${d.name}</span>
+      <span class="dash-del" onclick="deleteDashboard('${d.id}', event)">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </span>
+    </div>
+  `).join('');
+}
+
+function highlightActive(id){
+  document.querySelectorAll('.dash-entry').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('entry-' + id);
+  if(el) el.classList.add('active');
+}
+
+// ── enter key on ID input ────────────────────────────────────────
+document.getElementById('inp-id').addEventListener('keypress', e => {
+  if(e.key === 'Enter') loadDashboard();
+});
+
+async function doLogout(){
+  await fetch('/api/logout', { method:'POST' });
+  location.href = '/login';
+}
+
+// ── boot ─────────────────────────────────────────────────────────
+renderSidebar();
+// Auto-load last opened dashboard
+const last = getSaved()[0];
+if(last) loadDashboard(last.base, last.id);
+</script>
+</body>
+</html>
